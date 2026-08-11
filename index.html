@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>カラオケ点数記録</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header>
+            <h1>🎤 カラオケ点数記録</h1>
+            <p>あなたの歌声を記録しよう！</p>
+        </header>
+
+
+        <!-- ====================
+             ホーム画面
+        ==================== -->
+
+        <section id="home-screen">
+
+            <main>
+
+                <button
+                    class="menu-button"
+                    onclick="showRecordScreen()"
+                >
+                    🎵<br>
+                    <span>記録する</span>
+                </button>
+
+
+                <button
+                    class="menu-button"
+                    onclick="showSearchMenu()"
+                >
+                    🔎<br>
+                    <span>曲を探す</span>
+                </button>
+
+
+                <button
+                    class="menu-button"
+                    onclick="showStatsScreen()"
+                >
+                    📊<br>
+                    <span>成績を見る</span>
+                </button>
+
+            </main>
+
+        </section>
+
+
+        <!-- ====================
+             記録画面
+        ==================== -->
+
+        <section id="record-screen" class="hidden">
+
+            <h2>🎵 カラオケを記録</h2>
+
+            <div class="form">
+
+                <label>
+                    曲名
+
+                    <input
+                        type="text"
+                        id="song-title"
+                        placeholder="曲名を入力"
+                        autocomplete="off"
+                        oninput="showSongSuggestions()"
+                    >
+                </label>
+
+
+                <div
+                    id="song-suggestions"
+                    class="song-suggestions"
+                ></div>
+
+
+                <label>
+                    アーティスト名
+
+                    <input
+                        type="text"
+                        id="artist"
+                        placeholder="例：高橋洋子"
+                    >
+                </label>
+
+
+                <label>
+                    機種
+
+                    <select id="machine">
+
+                        <option value="DAM">
+                            DAM
+                        </option>
+
+                        <option value="JOYSOUND">
+                            JOYSOUND
+                        </option>
+
+                    </select>
+                </label>
+
+
+                <label>
+                    点数
+
+                    <input
+                        type="number"
+                        id="score"
+                        step="0.001"
+                        placeholder="例：94.532"
+                    >
+                </label>
+
+
+                <label>
+                    歌った日
+
+                    <input
+                        type="date"
+                        id="date"
+                    >
+                </label>
+
+
+                <button
+                    class="save-button"
+                    onclick="saveRecord()"
+                >
+                    💾 記録する
+                </button>
+
+            </div>
+
+
+            <p id="message"></p>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    ← ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================
+             検索メニュー
+        ==================== -->
+
+        <section id="search-menu-screen" class="hidden">
+
+            <h2>🔎 曲を探す</h2>
+
+
+            <div class="search-menu">
+
+                <button
+                    class="search-menu-button"
+                    onclick="showSongSearchScreen()"
+                >
+                    🎵
+                    <span>曲名から探す</span>
+                </button>
+
+
+                <button
+                    class="search-menu-button"
+                    onclick="showArtistSearchScreen()"
+                >
+                    👤
+                    <span>アーティスト名から探す</span>
+                </button>
+
+
+                <button
+                    class="search-menu-button"
+                    onclick="showSongListScreen()"
+                >
+                    📚
+                    <span>登録曲一覧</span>
+                </button>
+
+            </div>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button previous-button"
+                    onclick="showHomeScreen()"
+                >
+                    ← 一つ前に戻る
+                </button>
+
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    🏠 ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================
+             曲名から探す
+        ==================== -->
+
+        <section id="song-search-screen" class="hidden">
+
+            <h2>🎵 曲名から探す</h2>
+
+
+            <input
+                type="text"
+                id="search-input"
+                class="search-input"
+                placeholder="曲名・アーティスト名で検索"
+                oninput="searchSongs()"
+            >
+
+
+            <div id="song-list"></div>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button previous-button"
+                    onclick="showSearchMenu()"
+                >
+                    ← 一つ前に戻る
+                </button>
+
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    🏠 ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================
+             アーティスト名から探す
+        ==================== -->
+
+        <section id="artist-search-screen" class="hidden">
+
+            <h2>👤 アーティスト名から探す</h2>
+
+
+            <input
+                type="text"
+                id="artist-search-input"
+                class="search-input"
+                placeholder="アーティスト名を入力"
+                oninput="searchByArtist()"
+            >
+
+
+            <div class="sort-buttons">
+
+                <button
+                    id="artist-sort-desc"
+                    class="sort-button active-sort"
+                    onclick="setArtistSort('desc')"
+                >
+                    ↓ 点数の高い順
+                </button>
+
+
+                <button
+                    id="artist-sort-asc"
+                    class="sort-button"
+                    onclick="setArtistSort('asc')"
+                >
+                    ↑ 点数の低い順
+                </button>
+
+            </div>
+
+
+            <div id="artist-song-list"></div>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button previous-button"
+                    onclick="showSearchMenu()"
+                >
+                    ← 一つ前に戻る
+                </button>
+
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    🏠 ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================
+             登録曲一覧
+        ==================== -->
+
+        <section id="song-list-screen" class="hidden">
+
+            <h2>📚 登録曲一覧</h2>
+
+
+            <div class="machine-tabs">
+
+                <button
+                    id="list-dam-button"
+                    class="machine-tab active-machine"
+                    onclick="showSongListByMachine('DAM')"
+                >
+                    🎤 DAM
+                </button>
+
+
+                <button
+                    id="list-joy-button"
+                    class="machine-tab"
+                    onclick="showSongListByMachine('JOYSOUND')"
+                >
+                    🎤 JOYSOUND
+                </button>
+
+            </div>
+
+
+            <div class="list-sort-info">
+                🏆 最高点の高い順
+            </div>
+
+
+            <div id="registered-song-list"></div>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button previous-button"
+                    onclick="showSearchMenu()"
+                >
+                    ← 一つ前に戻る
+                </button>
+
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    🏠 ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================
+             曲詳細
+        ==================== -->
+
+        <section id="detail-screen" class="hidden">
+
+            <div id="detail-content"></div>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button previous-button"
+                    onclick="showSongListScreen()"
+                >
+                    ← 一つ前に戻る
+                </button>
+
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    🏠 ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ====================
+             成績画面
+        ==================== -->
+
+        <section id="stats-screen" class="hidden">
+
+            <h2>📊 My カラオケ成績</h2>
+
+
+            <div id="stats-content"></div>
+
+
+            <div class="bottom-nav">
+
+                <button
+                    class="bottom-button home-button"
+                    onclick="showHomeScreen()"
+                >
+                    🏠 ホームに戻る
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
